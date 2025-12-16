@@ -11,6 +11,6 @@ class AdminPaymentController extends Controller
     {
         $payments = Payment::with(['user', 'booking'])->get();
 
-        return view('admin.payments.index', compact('payments'));
+        return view('payments.index', compact('payments'));
     }
 }

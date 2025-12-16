@@ -4,27 +4,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Review;
 use App\Models\Car;
-use Illuminate\Support\Facades\Gate;
-
-
-
 
 class ReviewController extends Controller
 {
-    
     /**
-     * ADMIN / ALL REVIEWS
-     */
-    public function index()
-    {
-        $reviews = Review::with('user', 'car')->latest()->get();
-        return view('reviews.index', compact('reviews'));
-    }
-
-    /**
-     * USER: MY REVIEWS (THIS IS WHAT YOU NEED)
+     * USER: MY REVIEWS
      */
     public function myReviews()
     {
@@ -38,88 +25,80 @@ class ReviewController extends Controller
     }
 
     /**
-     * SHOW SINGLE REVIEW
-     */
-    public function show(Review $review)
-    {
-        return view('reviews.show', compact('review'));
-    }
-
-    /**
-     * CREATE REVIEW FORM
+     * CREATE REVIEW FORM (CAR SELECT)
      */
     public function create()
     {
-        $cars = Car::all();
+        $cars = Car::all(); // user selects car
         return view('reviews.create', compact('cars'));
     }
 
     /**
-     * STORE REVIEW
+     * STORE REVIEW (FIXED)
      */
-   public function store(Request $request)
-{
-    $request->validate([
-        'rating' => 'required|integer|min:1|max:5',
-        'comment' => 'required|string',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'car_id'  => 'required|exists:cars,id',
+            'rating'  => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|max:1000',
+        ]);
 
-    Review::create([
-        'user_id' => auth::id(),
-        'car_id' => $request->car_id ?? 1, // adjust if needed
-        'rating' => $request->rating,
-        'comment' => $request->comment,
-    ]);
+        Review::create([
+            'user_id' => Auth::id(),
+            'car_id'  => $request->car_id,
+            'rating'  => $request->rating,
+            'comment' => $request->comment,
+        ]);
 
-    return redirect()
-        ->route('reviews.index')
-        ->with('success', 'Review submitted successfully!');
-}
-
+        return redirect()
+            ->route('reviews.mine')
+            ->with('success', 'Review submitted successfully!');
+    }
 
     /**
      * EDIT REVIEW
      */
     public function edit(Review $review)
     {
-          Gate::authorize('update', $review);
+        Gate::authorize('update', $review);
 
-        $cars = Car::all();
-        return view('reviews.edit', compact('review', 'cars'));
+        return view('reviews.edit', compact('review'));
     }
 
     /**
      * UPDATE REVIEW
      */
-   public function update(Request $request, Review $review)
-{
-    $request->validate([
-        'rating' => 'required|integer|min:1|max:5',
-        'comment' => 'required|string',
-    ]);
+    public function update(Request $request, Review $review)
+    {
+        Gate::authorize('update', $review);
 
-    $review->rating = $request->rating;
-    $review->comment = $request->comment;
-    $review->save();
+        $request->validate([
+            'rating'  => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|max:1000',
+        ]);
 
-    return redirect()
-        ->route('reviews.mine')
-        ->with('success', 'Review updated successfully');
-}
+        $review->update([
+            'rating'  => $request->rating,
+            'comment' => $request->comment,
+        ]);
 
+        return redirect()
+            ->route('reviews.mine')
+            ->with('success', 'Review updated successfully!');
+    }
 
     /**
      * DELETE REVIEW
      */
     public function destroy(Review $review)
     {
-       Gate::authorize('delete', $review);
-
+        Gate::authorize('delete', $review);
 
         $review->delete();
 
         return redirect()
             ->route('reviews.mine')
-            ->with('success', 'Review deleted successfully');
+            ->with('success', 'Review deleted successfully!');
     }
 }

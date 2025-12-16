@@ -9,10 +9,11 @@ class ReviewController extends Controller
 {
     public function index()
     {
-        $reviews = Review::with(['user', 'car'])->latest()->get();
+        // ADMIN sees ALL reviews
+        $reviews = Review::with(['user', 'car'])
+            ->latest()
+            ->get();
 
         return view('reviews.index', compact('reviews'));
     }
 }
-
-
