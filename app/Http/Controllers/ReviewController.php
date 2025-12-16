@@ -57,25 +57,25 @@ class ReviewController extends Controller
     /**
      * STORE REVIEW
      */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'car_id' => 'required|exists:cars,id',
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
-        ]);
+   public function store(Request $request)
+{
+    $request->validate([
+        'rating' => 'required|integer|min:1|max:5',
+        'comment' => 'required|string',
+    ]);
 
-        Review::create([
-            'user_id' => Auth::id(),
-            'car_id'  => $validated['car_id'],
-            'rating'  => $validated['rating'],
-            'comment' => $validated['comment'] ?? null,
-        ]);
+    Review::create([
+        'user_id' => auth::id(),
+        'car_id' => $request->car_id ?? 1, // adjust if needed
+        'rating' => $request->rating,
+        'comment' => $request->comment,
+    ]);
 
-        return redirect()
-            ->route('reviews.mine')
-            ->with('success', 'Review created successfully');
-    }
+    return redirect()
+        ->route('reviews.index')
+        ->with('success', 'Review submitted successfully!');
+}
+
 
     /**
      * EDIT REVIEW
@@ -91,22 +91,22 @@ class ReviewController extends Controller
     /**
      * UPDATE REVIEW
      */
-    public function update(Request $request, Review $review)
-    {
-           Gate::authorize('update', $review);
+   public function update(Request $request, Review $review)
+{
+    $request->validate([
+        'rating' => 'required|integer|min:1|max:5',
+        'comment' => 'required|string',
+    ]);
 
-        $validated = $request->validate([
-            'car_id' => 'required|exists:cars,id',
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
-        ]);
+    $review->rating = $request->rating;
+    $review->comment = $request->comment;
+    $review->save();
 
-        $review->update($validated);
+    return redirect()
+        ->route('reviews.mine')
+        ->with('success', 'Review updated successfully');
+}
 
-        return redirect()
-            ->route('reviews.mine')
-            ->with('success', 'Review updated successfully');
-    }
 
     /**
      * DELETE REVIEW

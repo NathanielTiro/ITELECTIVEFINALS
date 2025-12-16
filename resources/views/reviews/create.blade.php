@@ -1,37 +1,34 @@
-@extends('layouts.app')
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">
+            Write Review
+        </h2>
+    </x-slot>
 
-@section('content')
-<div class="max-w-3xl mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">Write a Review</h1>
+    <div class="max-w-xl mx-auto p-6">
+        <form method="POST" action="{{ route('reviews.store') }}" class="space-y-4">
+            @csrf
 
-    <form method="POST" action="{{ route('reviews.store') }}">
-        @csrf
+            <div>
+                <label class="block font-medium">Rating</label>
+                <select name="rating" class="w-full border rounded p-2" required>
+                    <option value="">Select rating</option>
+                    @for ($i = 1; $i <= 5; $i++)
+                        <option value="{{ $i }}">{{ $i }} ⭐</option>
+                    @endfor
+                </select>
+            </div>
 
-        <div class="mb-4">
-            <label class="block mb-1">Car</label>
-            <select name="car_id" class="w-full border rounded p-2">
-                @foreach ($cars as $car)
-                    <option value="{{ $car->id }}">
-                        {{ $car->brand }} {{ $car->model }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+            <div>
+                <label class="block font-medium">Comment</label>
+                <textarea name="comment" rows="4"
+                    class="w-full border rounded p-2"
+                    required></textarea>
+            </div>
 
-        <div class="mb-4">
-            <label class="block mb-1">Rating (1–5)</label>
-            <input type="number" name="rating" min="1" max="5"
-                   class="w-full border rounded p-2" required>
-        </div>
-
-        <div class="mb-4">
-            <label class="block mb-1">Comment</label>
-            <textarea name="comment" class="w-full border rounded p-2"></textarea>
-        </div>
-
-        <button class="bg-green-600 text-white px-4 py-2 rounded">
-            Submit Review
-        </button>
-    </form>
-</div>
-@endsection
+            <x-primary-button>
+                Submit Review
+            </x-primary-button>
+        </form>
+    </div>
+</x-app-layout>

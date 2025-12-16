@@ -6,6 +6,10 @@ use App\Http\Controllers\CarController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\AdminPaymentController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -62,6 +66,7 @@ Route::middleware(['auth', 'verified', 'admin'])
     ->as('admin.')
     ->group(function () {
 
+        // Admin bookings
         Route::get('/bookings', [BookingController::class, 'adminIndex'])
             ->name('bookings.index');
 
@@ -70,6 +75,13 @@ Route::middleware(['auth', 'verified', 'admin'])
 
         Route::patch('/bookings/{booking}/reject', [BookingController::class, 'reject'])
             ->name('bookings.reject');
+
+        // ✅ Admin reviews
+        Route::get('/reviews', [AdminReviewController::class, 'index'])
+            ->name('reviews.index');
+        Route::get('/payments', [AdminPaymentController::class, 'index'])
+    ->name('payments.index');
+
     });
 
 require __DIR__.'/auth.php';

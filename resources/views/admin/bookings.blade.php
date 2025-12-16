@@ -1,53 +1,57 @@
-<x-app-layout>
+@extends('layouts.app')
 
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Admin – Booking Management
-        </h2>
-    </x-slot>
+@section('content')
+<div class="max-w-7xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold mb-6">Admin – Booking Management</h1>
 
-    <div class="py-6 max-w-7xl mx-auto px-6">
-
-        <table class="w-full border border-gray-300">
+    @if ($bookings->count())
+        <table class="w-full border-collapse border border-gray-300">
             <thead class="bg-gray-100">
                 <tr>
-                    <th class="border p-2">User</th>
-                    <th class="border p-2">Car</th>
-                    <th class="border p-2">Dates</th>
-                    <th class="border p-2">Status</th>
-                    <th class="border p-2">Actions</th>
+                    <th class="border px-3 py-2">User</th>
+                    <th class="border px-3 py-2">Car</th>
+                    <th class="border px-3 py-2">Dates</th>
+                    <th class="border px-3 py-2">Total</th>
+                    <th class="border px-3 py-2">Status</th>
+                    <th class="border px-3 py-2">Action</th>
                 </tr>
             </thead>
-
             <tbody>
-                @foreach($bookings as $booking)
+                @foreach ($bookings as $booking)
                     <tr>
-                        <td class="border p-2">{{ $booking->user->name }}</td>
-                        <td class="border p-2">
+                        <td class="border px-3 py-2">
+                            {{ $booking->user->name ?? 'N/A' }}
+                        </td>
+
+                       <td class="border px-3 py-2">
                             {{ $booking->car->brand }} {{ $booking->car->model }}
                         </td>
-                        <td class="border p-2">
+
+
+                        <td class="border px-3 py-2">
                             {{ $booking->start_date }} → {{ $booking->end_date }}
                         </td>
-                        <td class="border p-2">
-                            @if($booking->status === 'pending')
-                                ⏳ Pending
-                            @elseif($booking->status === 'approved')
-                                ✅ Approved
-                            @else
-                                ❌ Rejected
-                            @endif
+
+                        <td class="border px-3 py-2">
+                            ₱{{ number_format($booking->total_price, 2) }}
                         </td>
-                        <td class="border p-2">
-                            @if($booking->status === 'pending')
+
+                        <td class="border px-3 py-2 font-semibold">
+                            {{ ucfirst($booking->status) }}
+                        </td>
+
+                        <td class="border px-3 py-2 space-x-2">
+                            @if ($booking->status === 'pending')
                                 <form method="POST"
                                       action="{{ route('admin.bookings.approve', $booking->id) }}"
                                       class="inline">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="bg-green-100 text-green-700 px-3 py-1 rounded font-semibold">
+                                                                    <button
+                                    style="background-color:#16a34a;color:white;"
+                                    class="px-3 py-1 rounded font-semibold">
                                     Approved
-                                </button>
+                                    </button>
 
                                 </form>
 
@@ -56,10 +60,15 @@
                                       class="inline">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="bg-red-600 text-white px-3 py-1 rounded">
-                                        Rejected
+                                    <button
+                                    style="background-color:#dc2626;color:white;"
+                                    class="px-3 py-1 rounded font-semibold">
+                                    Rejected
                                     </button>
+
                                 </form>
+                            @else
+                                <span class="text-gray-500">—</span>
                             @endif
                         </td>
                     </tr>
@@ -67,6 +76,11 @@
             </tbody>
         </table>
 
-    </div>
-
-</x-app-layout>
+        <div class="mt-4">
+            {{ $bookings->links() }}
+        </div>
+    @else
+        <p>No bookings found.</p>
+    @endif
+</div>
+@endsection

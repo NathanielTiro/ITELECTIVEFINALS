@@ -3,61 +3,42 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Payment;
+use App\Models\Booking;
+use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
     public function index()
     {
-        $payments = Payment::with('booking')->get();
-        return view('payments.index', compact('payments'));
-    }
+        // Show ONLY current user's unpaid bookings
+        $bookings = Booking::where('user_id', Auth::id())
+            ->where('status', 'approved')
+            ->whereDoesntHave('payment')
+            ->get();
 
-    public function show(Payment $payment)
-    {
-        return view('payments.show', compact('payment'));
-    }
-
-    public function create()
-    {
-        $bookings = Booking::where('status', 'pending')->get();
-        return view('payments.create', compact('bookings'));
+        return view('payments.index', compact('bookings'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'booking_id' => 'required|exists:bookings,id',
-            'method' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0',
-            'status' => 'required|in:paid,unpaid',
+            'method' => 'required|string',
+            'amount' => 'required|numeric',
         ]);
 
-        Payment::create($validated);
-        return redirect()->route('payments.index')->with('success', 'Payment recorded successfully');
-    }
+        $booking = Booking::findOrFail($request->booking_id);
 
-    public function edit(Payment $payment)
-    {
-        $bookings = Booking::all();
-        return view('payments.edit', compact('payment', 'bookings'));
-    }
-
-    public function update(Request $request, Payment $payment)
-    {
-        $validated = $request->validate([
-            'booking_id' => 'required|exists:bookings,id',
-            'method' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0',
-            'status' => 'required|in:paid,unpaid',
+        Payment::create([
+            'user_id' => Auth::id(),
+            'booking_id' => $booking->id,
+            'amount' => $booking->total_price,
+            'method' => $request->method,
+            'status' => 'paid',
         ]);
 
-        $payment->update($validated);
-        return redirect()->route('payments.index')->with('success', 'Payment updated successfully');
-    }
-
-    public function destroy(Payment $payment)
-    {
-        $payment->delete();
-        return redirect()->route('payments.index')->with('success', 'Payment deleted successfully');
+        return redirect()->route('payments.index')
+            ->with('success', 'Payment successful!');
     }
 }

@@ -21,9 +21,10 @@
                       class="w-full border rounded p-2">{{ $review->comment }}</textarea>
         </div>
 
-        <button class="bg-blue-600 text-white px-4 py-2 rounded">
-            Update Review
-        </button>
+       <button style="background-color: black; color: white; padding: 10px 16px; border-radius: 6px;">
+    Update Review
+</button>
+
     </form>
 </div>
 @endsection
